@@ -182,19 +182,19 @@
             border-radius: 10px;
         }
 
+        /* student card — fixed layout, stays in one line */
         .student-card {
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: #f7faff;
-            padding: 0.7rem 0.9rem 0.7rem 1rem;
+            padding: 0.6rem 0.8rem;
             border-radius: 1.8rem;
             border: 1px solid #e3ebf3;
             box-shadow: 0 2px 6px rgba(0, 20, 40, 0.02);
-            transition: 0.1s;
-            gap: 0.5rem;
-            flex-wrap: wrap;
+            gap: 0.8rem;
+            flex-wrap: nowrap; /* no wrapping of the whole card */
         }
 
         .student-card:hover {
@@ -202,25 +202,57 @@
             background: #ffffff;
         }
 
+        /* left side: number + name */
+        .student-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex: 1 1 0%;      
+            min-width: 0;      /* prevents overflow */
+        }
+
+        /* serial number badge */
+        .student-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #d9e6f2;
+            color: #0b2b4f;
+            font-weight: 700;
+            font-size: 0.8rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #cdddec;
+        }
+
+        /* name / code text — wraps inside its own box */
         .student-code {
             font-weight: 700;
             color: #0b2b4f;
             background: #e1eaf3;
-            padding: 0.3rem 0.8rem;
-            border-radius: 2rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 1.2rem;
             font-size: 0.85rem;
             letter-spacing: 0.3px;
             display: flex;
             align-items: center;
             gap: 0.4rem;
             flex: 1 1 auto;
-            min-width: 100px;
+            min-width: 0;
+            word-break: break-word; /* breaks long words */
+            overflow-wrap: break-word;
+            white-space: normal;    /* allows wrapping inside */
+            line-height: 1.3;
         }
 
         .student-code i {
             color: #1e4a7a;
             font-size: 0.85rem;
             opacity: 0.7;
+            flex-shrink: 0;
         }
 
         /* Read-only fee display */
@@ -228,14 +260,15 @@
             font-weight: 700;
             color: #1e3a5f;
             background: white;
-            padding: 0.4rem 1rem;
+            padding: 0.4rem 0.9rem;
             border-radius: 2rem;
             font-size: 0.95rem;
             border: 1.5px solid #dde5ed;
-            min-width: 85px;
-            text-align: right;
+            text-align: center;
             letter-spacing: -0.01em;
             box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+            flex-shrink: 0; /* fee box never shrinks */
+            white-space: nowrap;
         }
 
         /* Total box — fixed at bottom of panel */
@@ -294,7 +327,7 @@
             opacity: 0.7;
         }
 
-        /* Footer credit — outside the card, small */
+        /* Footer credit */
         .footer-credit {
             flex-shrink: 0;
             margin-top: 0.5rem;
@@ -347,12 +380,13 @@
                 padding: 0.8rem 0.6rem 0.7rem 0.6rem;
             }
             .student-card {
-                padding: 0.6rem 0.7rem;
+                padding: 0.5rem 0.6rem;
+                gap: 0.5rem;
             }
             .student-fee-display {
                 font-size: 0.85rem;
-                padding: 0.35rem 0.8rem;
-                min-width: 70px;
+                padding: 0.3rem 0.7rem;
+                min-width: auto;
             }
             .total-amount {
                 font-size: 1.2rem;
@@ -369,9 +403,13 @@
                 padding: 0.25rem 0.5rem;
             }
             .student-fee-display {
-                font-size: 0.8rem;
-                padding: 0.3rem 0.7rem;
-                min-width: 60px;
+                font-size: 0.75rem;
+                padding: 0.3rem 0.6rem;
+            }
+            .student-number {
+                width: 22px;
+                height: 22px;
+                font-size: 0.7rem;
             }
         }
     </style>
@@ -459,7 +497,7 @@
         const panel1 = document.getElementById('tab1');
         const panel2 = document.getElementById('tab2');
 
-        // ---------- Render list for a given year ----------
+        // ---------- Render list for a given year (with numbering) ----------
         function renderList(year) {
             const students = year === 1 ? year1Students : year2Students;
             const container = year === 1 ? list1Container : list2Container;
@@ -470,14 +508,20 @@
             }
 
             let html = '';
-            students.forEach(student => {
+            students.forEach((student, index) => {
                 const feeValue = (typeof student.fee === 'number' && !isNaN(student.fee)) ? student.fee : 0;
                 const formattedFee = '₹' + feeValue.toLocaleString('en-IN');
 
+                // numbering starts from 1
+                const serialNumber = index + 1;
+
                 html += `
                     <div class="student-card">
-                        <div class="student-code">
-                            <i class="fas fa-id-badge"></i> ${escapeHtml(student.code)}
+                        <div class="student-left">
+                            <div class="student-number">${serialNumber}</div>
+                            <div class="student-code">
+                                <i class="fas fa-id-badge"></i> ${escapeHtml(student.code)}
+                            </div>
                         </div>
                         <div class="student-fee-display">${formattedFee}</div>
                     </div>
